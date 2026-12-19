@@ -38,6 +38,15 @@ print(m.quantity.to("wt%").value)   # 0.0042
 to_csv([m], "out.csv")
 ```
 
+### 不确定度传播
+
+```python
+from beici_core import propagate
+
+out = propagate(lambda li: li * 2, {"li": 42.0}, {"li": 1.2}, n=10000, seed=0)
+print(out.p50, out.sigma, out.n_dropped)
+```
+
 ## 范围
 
 - 单位：质量分数（`1`、`wt%`、`ppm`、`ppb`、`ug/g`）、长度、时间、温度（温度暂不支持仿射换算）。
