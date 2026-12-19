@@ -1,0 +1,12 @@
+site_name: beici-core
+site_description: Shared data model, units, provenance and exports for the beici tools.
+repo_url: https://github.com/beici-dev/beici-core
+
+nav:
+  - 首页: index.md
+  - 教程: tutorial.md
+  - API: api.md
+
+markdown_extensions:
+  - fenced_code
+  - tables
