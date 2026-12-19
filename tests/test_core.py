@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 from beici_core import (
     Measurement, Provenance, Sample, UnitError,
     figure_hash, propagate, to_csv, to_json, to_latex, unit,
