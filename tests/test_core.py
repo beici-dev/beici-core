@@ -9,7 +9,7 @@ from pathlib import Path
 
 from beici_core import (
     Measurement, Provenance, Sample, UnitError,
-    figure_hash, to_csv, to_json, to_latex, unit,
+    figure_hash, propagate, to_csv, to_json, to_latex, unit,
 )
 
 
@@ -96,6 +96,37 @@ class ExportTest(unittest.TestCase):
         a.write_bytes(b"two")
         self.assertNotEqual(h1, figure_hash(a))
         self.assertEqual(len(h1), 64)
+
+
+class UncertaintyTest(unittest.TestCase):
+    def test_linear_propagation(self):
+        # f = a + 2b，独立正态：σ_f = sqrt(σ_a² + 4σ_b²)
+        out = propagate(lambda a, b: a + 2 * b,
+                        {"a": 1.0, "b": 2.0}, {"a": 0.1, "b": 0.2},
+                        n=20000, seed=0)
+        self.assertAlmostEqual(out.p50, 5.0, delta=0.02)
+        self.assertAlmostEqual(out.sigma, (0.01 + 0.16) ** 0.5, delta=0.02)
+
+    def test_zero_sigma_is_exact(self):
+        out = propagate(lambda a: a * 2, {"a": 3.0}, n=100)
+        self.assertEqual(out.p50, 6.0)
+        self.assertEqual(out.p16, 6.0)
+        self.assertEqual(out.p84, 6.0)
+        self.assertEqual(out.n_dropped, 0)
+
+    def test_seeded_reproducible(self):
+        f = lambda a: a ** 2
+        self.assertEqual(propagate(f, {"a": 1.0}, {"a": 0.5}, n=100, seed=7),
+                         propagate(f, {"a": 1.0}, {"a": 0.5}, n=100, seed=7))
+
+    def test_non_finite_outputs_are_counted(self):
+        out = propagate(lambda a: float(np.log(a)), {"a": 0.0}, {"a": 1.0}, n=2000, seed=0)
+        self.assertGreater(out.n_dropped, 0)
+        self.assertEqual(out.n + out.n_dropped, 2000)
+
+    def test_all_non_finite_raises(self):
+        with self.assertRaises(ValueError):
+            propagate(lambda a: float("nan"), {"a": 1.0}, n=10)
 
 
 if __name__ == "__main__":
