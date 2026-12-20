@@ -11,6 +11,11 @@ license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "beici-dev" }]
 dependencies = ["numpy>=1.24"]
+keywords = ["geochemistry", "units", "provenance", "uncertainty"]
+
+[project.urls]
+Repository = "https://github.com/beici-dev/beici-core"
+Documentation = "https://github.com/beici-dev/beici-core#readme"
 
 [tool.setuptools.packages.find]
 where = ["src"]
