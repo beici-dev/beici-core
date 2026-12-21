@@ -1,5 +1,7 @@
 # beici-core
 
+[![CI](https://github.com/beici-dev/beici-core/actions/workflows/ci.yml/badge.svg)](https://github.com/beici-dev/beici-core/actions/workflows/ci.yml)
+
 六件工具共享的最小核心：数据模型、单位、溯源、导出。
 
 ## 为什么
