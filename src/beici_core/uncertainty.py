@@ -34,7 +34,13 @@ def propagate(fn: Callable[..., float], values: dict[str, float],
 
     ``fn`` 的参数名必须与 ``values`` 的键一致。
     """
+    if not isinstance(n, (int, np.integer)) or n < 1:
+        raise ValueError("n 必须是 ≥ 1 的整数")
     sigma = sigma or {}
+    bad = {k: s for k, s in sigma.items()
+           if not np.isfinite(s) or s < 0 or (s > 0 and k not in values)}
+    if bad:
+        raise ValueError(f"sigma 必须为非负有限数，且键必须出现在 values 中：{bad}")
     rng = np.random.default_rng(seed)
     keys = list(values)
     draws = {k: rng.normal(values[k], sigma.get(k, 0.0), n) for k in keys}

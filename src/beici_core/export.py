@@ -54,6 +54,7 @@ def to_json(measurements: Iterable[Measurement], path: str | Path) -> Path:
 _LATEX_ESCAPES = {
     "\\": r"\textbackslash{}", "_": r"\_", "%": r"\%", "&": r"\&",
     "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}",
+    "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
 }
 
 

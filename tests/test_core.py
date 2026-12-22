@@ -90,6 +90,7 @@ class ExportTest(unittest.TestCase):
         self.assertIn(r"Fe\%", tex)
         self.assertIn(r"\caption{a\_b}", tex)
         self.assertIn(r"\label{tab:1}", tex)
+        self.assertIn(r"S\textasciitilde{}1", to_latex([make_measurement(sample=Sample(id="S~1"))]))
 
     def test_figure_hash_changes_with_content(self):
         a = self.tmp / "a.png"
@@ -129,6 +130,14 @@ class UncertaintyTest(unittest.TestCase):
     def test_all_non_finite_raises(self):
         with self.assertRaises(ValueError):
             propagate(lambda a: float("nan"), {"a": 1.0}, n=10)
+
+    def test_bad_arguments(self):
+        with self.assertRaises(ValueError):
+            propagate(lambda a: a, {"a": 1.0}, n=0)
+        with self.assertRaises(ValueError):
+            propagate(lambda a: a, {"a": 1.0}, {"a": -0.1}, n=10)
+        with self.assertRaises(ValueError):
+            propagate(lambda a: a, {"a": 1.0}, {"b": 0.1}, n=10)
 
 
 if __name__ == "__main__":
